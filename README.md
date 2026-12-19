@@ -1,24 +1,4 @@
-
-## Part C: Data Validation Results
-
-### 1. Table Row Counts
-
-| Table Name | Total Records |
-|------------|--------------:|
-| clusters | 8 |
-| dark_stores | 17 |
-| categories | 6 |
-| orders | 4947 |
-
-### 2. Orders Summary
-
-| Metric | Total |
-|--------|------:|
-| Total Delivery Minutes | 45822 |
-| Total Order Value (INR) | 1826582 |
-
-### 3. Validation Status
-All four tables were successfully populated and the row counts and aggregate values match the expected results
+TASK - 4
 
 Task A4a. Orders with missing stores
 SELECT COUNT(*) AS missing_store_orders
@@ -59,3 +39,42 @@ ORDER BY order_count ASC;
 Result:
 
 COUNT(*) counts every row returned by the LEFT JOIN, including the row created for a store with no matching order, so the zero-order store shows a count of 1 instead of 0. COUNT(orders.order_id) ignores NULL values and therefore correctly counts only actual matching orders.
+
+
+TASK - 5
+
+START TRANSACTION;
+
+SELECT COUNT(*) AS store_16_week_8_orders
+FROM orders
+WHERE store_id = 16
+AND week = 8;
+
+DELETE FROM orders
+WHERE store_id = 16
+AND week = 8;
+
+SELECT COUNT(*) AS orders_after_delete
+FROM orders;
+
+ROLLBACK;
+
+SELECT COUNT(*) AS orders_after_rollback
+FROM orders;
+
+Results:
+
+1. Orders for Store 16 in Week 8: [33]
+2. Total orders after DELETE: [4914]
+3. Total orders after ROLLBACK: [4914]
+
+
+
+
+
+
+
+
+
+
+
