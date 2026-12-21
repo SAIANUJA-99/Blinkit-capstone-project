@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+ 
 
 import mysql.connector
 
@@ -416,9 +416,6 @@ if lowest_excluded is not None:
     print("Compliance:", round(lowest_excluded_compliance, 2))
     
 
-
-=======
-
 import mysql.connector
 
 # Connect to MySQL database
@@ -545,4 +542,4 @@ for row in orders:
         disagreement_count += 1
 
 print("Compliance flag disagreements:", disagreement_count)
->>>>>>> e0b61eb4d97a586fa3497128c58e6cf12095dc50
+
