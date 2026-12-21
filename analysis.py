@@ -26,8 +26,7 @@ orders = cursor.fetchall()
 print("Total orders:", len(orders))
 
 # Close connection
-cursor.close()
-connection.close()
+
 def segment_stats(rows):
     n = len(rows)
 
@@ -316,7 +315,7 @@ for key in sorted(cells):
 
     compliance = (compliant / count) * 100
 
-    print("{:<20} {:<15} {:>10} {:>14.2f}%".format(
+    print("{:<20} {:<15} {:>10} {:>14}%".format(
         key[0],
         key[1],
         count,
@@ -453,8 +452,7 @@ orders = cursor.fetchall()
 print("Total orders:", len(orders))
 
 # Close connection
-cursor.close()
-connection.close()
+
 def segment_stats(rows):
     n = len(rows)
 
@@ -747,3 +745,146 @@ for cell in sorted(bottleneck_cells):
 print("\n" + "=" * 110)
 print("BOTTLENECK ANALYSIS COMPLETED")
 print("=" * 110)
+
+
+
+# 
+# CITY-WISE COMPLIANCE DECLINE:
+# ALL ORDERS vs OUTSIDE TOP 3 BOTTLENECK PATTERNS
+# 
+
+# Three bottleneck patterns identified earlier.
+# top_three contains ((cluster_name, day_part), compliance)
+bottleneck_patterns = {
+    item[0] for item in top_three
+}
+
+# Store ID to city mapping
+cursor.execute("""
+    SELECT
+        ds.store_id,
+        c.city,
+        c.cluster_name
+    FROM dark_stores ds
+    JOIN clusters c
+        ON ds.cluster_id = c.cluster_id
+""")
+
+store_id_to_city = {}
+store_id_to_cluster = {}
+
+for row in cursor.fetchall():
+    store_id_to_city[row["store_id"]] = row["city"]
+    store_id_to_cluster[row["store_id"]] = row["cluster_name"]
+
+# Group orders city-wise
+city_orders = {}
+
+for order in orders:
+    city = store_id_to_city[order["store_id"]]
+
+    if city not in city_orders:
+        city_orders[city] = []
+
+    city_orders[city].append(order)
+
+
+
+def calculate_compliance(order_list):
+    count = len(order_list)
+
+    if count == 0:
+        return 0, 0
+
+    compliant = sum(
+        1 for order in order_list
+        if order["within_10_min"] == 1
+    )
+
+    percentage = (compliant / count) * 100
+
+    return count, percentage
+
+
+print("\n" + "=" * 110)
+print("CITY-WISE COMPLIANCE DECLINE ANALYSIS")
+print("=" * 110)
+
+print("{:<18} {:<22} {:>10} {:>12} {:>10}".format(
+    "City",
+    "Order Group",
+    "Orders",
+    "Compliance",
+    "Fall"
+))
+
+
+
+print("-" * 110)
+
+for city in sorted(city_orders):
+
+    all_orders = city_orders[city]
+
+
+early_all = [
+    o for o in all_orders
+    if o["order_week"] in (1, 2)
+]
+
+late_all = [
+    o for o in all_orders
+    if o["order_week"] in (7, 8)
+
+
+]
+
+
+
+# C1 - City-wise Compliance Analysis
+
+city_groups = {}
+# C1 - City-wise Compliance Analysis
+
+city_groups = {}
+city = store_id_to_city[order["store_id"]]
+for order in orders:
+ city = store_id_to_city[order["store_id"]]
+
+if city not in city_groups:
+        city_groups[city] = []
+
+        city_groups[city].append(order)
+
+print("\n========== C1: CITY-WISE ANALYSIS ==========")
+
+print("{:<20} {:>10} {:>15} {:>20}".format(
+    "City",
+    "Orders",
+    "Compliance %",
+    "Avg Delivery"
+))
+
+for city in sorted(city_groups):
+    city_orders = city_groups[city]
+
+    total_orders = len(city_orders)
+    compliant_orders = 0
+    total_delivery = 0
+
+    for order in city_orders:
+        if order["within_10_min"] == 1:
+            compliant_orders += 1
+
+        total_delivery += order["delivery_minutes"]
+
+    compliance_pct = (compliant_orders / total_orders) * 100
+    avg_delivery = total_delivery / total_orders
+
+    print("{:<20} {:>10} {:>14.2f}% {:>18.2f}".format(
+        city,
+        total_orders,
+        compliance_pct,
+        avg_delivery
+        
+     ))
