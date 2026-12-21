@@ -433,7 +433,18 @@ cursor = connection.cursor(dictionary=True)
 
 # Get orders data
 cursor.execute("""
-    SELECT delivery_minutes, within_10_min
+    SELECT
+     order_id,
+        store_id,
+        category_id,
+        order_week,
+        order_hour,
+        day_part,
+        pick_minutes,
+        ride_minutes,
+        delivery_minutes,
+        within_10_min,
+        order_value_inr
     FROM orders
 """)
 
@@ -542,4 +553,197 @@ for row in orders:
         disagreement_count += 1
 
 print("Compliance flag disagreements:", disagreement_count)
+# Overall picking and riding averages
 
+all_pick_mean = sum(
+    order["pick_minutes"] for order in orders
+) / len(orders)
+
+all_ride_mean = sum(
+    order["ride_minutes"] for order in orders
+) / len(orders)
+
+
+
+# Calculate overall average picking and riding times
+print("Available columns:", orders[0].keys())
+print("Sample order:", orders[0])
+all_ride_mean = sum(
+    order["ride_minutes"] for order in orders
+) / len(orders)
+
+# Group orders by cluster and day part
+bottleneck_cells = {}
+
+for order in orders:
+    store_id = order["store_id"]
+
+    cluster_id = store_id_to_cluster[store_id]
+    
+
+    day_part = order["day_part"]
+
+    cell = (cluster_name, day_part)
+
+    if cell not in bottleneck_cells:
+        bottleneck_cells[cell] = []
+
+    bottleneck_cells[cell].append(order)
+
+
+print("\n" + "=" * 110)
+print("BOTTLENECK PATTERN ANALYSIS")
+print("=" * 110)
+
+# Analyse every bottleneck cell
+for cell in sorted(bottleneck_cells):
+
+    cell_orders = bottleneck_cells[cell]
+    cell_count = len(cell_orders)
+
+    # Calculate cell compliance
+    compliant = sum(
+        order["within_10_min"] for order in cell_orders
+    )
+
+    cell_compliance = (compliant / cell_count) * 100
+
+    # Calculate picking and riding averages
+    pick_mean = sum(
+        order["pick_minutes"] for order in cell_orders
+    ) / cell_count
+
+    ride_mean = sum(
+        order["ride_minutes"] for order in cell_orders
+    ) / cell_count
+
+    # Calculate excess over overall averages
+    pick_excess = pick_mean - all_pick_mean
+    ride_excess = ride_mean - all_ride_mean
+
+    # Identify slow stage
+    if pick_excess >= 0.5 and pick_excess > ride_excess:
+        stage = "picking"
+
+    elif ride_excess >= 0.5 and ride_excess > pick_excess:
+        stage = "riding"
+
+    else:
+        stage = "neither"
+
+    print("\n" + "-" * 110)
+    print("Cell:", cell)
+    print("Total orders:", cell_count)
+    print("Cell compliance: {:.2f}%".format(cell_compliance))
+
+    print("\nStage Analysis")
+    print("Mean pick minutes: {:.2f}".format(pick_mean))
+    print("Mean ride minutes: {:.2f}".format(ride_mean))
+    print("Pick excess: {:.2f}".format(pick_excess))
+    print("Ride excess: {:.2f}".format(ride_excess))
+    print("Slow stage:", stage)
+
+    # Group orders by category within this cell
+    category_groups = {}
+
+    for order in cell_orders:
+        category_id = order["category_id"]
+        category_name = category_id_to_name[category_id]
+
+        if category_name not in category_groups:
+            category_groups[category_name] = []
+
+        category_groups[category_name].append(order)
+
+    print("\nCategory Analysis")
+    print("{:<25} {:>12} {:>16} {:>16}".format(
+        "Category",
+        "Orders",
+        "Compliance %",
+        "Gap"
+    ))
+
+    category_drivers = []
+
+    for category_name in sorted(category_groups):
+
+        category_orders = category_groups[category_name]
+        category_count = len(category_orders)
+
+        # Only categories with at least 20 orders
+        if category_count >= 20:
+
+            category_compliant = sum(
+                order["within_10_min"]
+                for order in category_orders
+            )
+
+            category_compliance = (
+                category_compliant / category_count
+            ) * 100
+
+            gap = cell_compliance - category_compliance
+
+            print("{:<25} {:>12} {:>15.2f}% {:>15.2f}".format(
+                category_name,
+                category_count,
+                category_compliance,
+                gap
+            ))
+
+            # Category is a driver if gap >= 20 percentage points
+            if gap >= 20:
+                category_drivers.append(
+                    (category_name, category_orders)
+                )
+
+    # Print category-driven result
+    if len(category_drivers) > 0:
+
+        print("\ncategory-driven: yes")
+
+        for category_name, category_orders in category_drivers:
+
+            # Orders belonging to the responsible category
+            category_pick_mean = sum(
+                order["pick_minutes"]
+                for order in category_orders
+            ) / len(category_orders)
+
+            # All other orders in the same cell
+            other_orders = [
+                order for order in cell_orders
+                if category_id_to_name[order["category_id"]]
+                != category_name
+            ]
+
+            if len(other_orders) > 0:
+
+                other_pick_mean = sum(
+                    order["pick_minutes"]
+                    for order in other_orders
+                ) / len(other_orders)
+
+                print(
+                    "Category: {}".format(category_name)
+                )
+
+                print(
+                    "Category mean pick minutes: {:.2f}".format(
+                        category_pick_mean
+                    )
+                )
+
+                print(
+                    "Other orders mean pick minutes: {:.2f}".format(
+                        other_pick_mean
+                    )
+                )
+
+    else:
+        print("\ncategory-driven: no")
+
+
+print("\n" + "=" * 110)
+print("BOTTLENECK ANALYSIS COMPLETED")
+print("=" * 110)
