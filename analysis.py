@@ -888,3 +888,70 @@ for city in sorted(city_groups):
         avg_delivery
         
      ))
+    
+    
+    
+    
+    
+    
+ 
+# C1 - City-wise Analysis
+
+city_groups = {}
+
+for order in orders:
+    city = store_id_to_city[order["store_id"]]
+
+    if city not in city_groups:
+        city_groups[city] = []
+
+    city_groups[city].append(order)
+
+
+print("\n========== C1: CITY-WISE ANALYSIS ==========")
+print("\n========== CHECK DATA ==========")
+print("Total orders:", len(orders))
+print("City mapping count:", len(store_id_to_city))
+print("City groups:", {
+    city: len(city_orders)
+    for city, city_orders in city_groups.items()
+})
+
+print("{:<20} {:>10} {:>18} {:>22}".format(
+    "city",
+    "orders",
+    "compliance_pct",
+    "avg_delivery_minutes"
+))
+
+for city in sorted(city_groups):
+
+    city_orders = city_groups[city]
+
+    total_orders = len(city_orders)
+    compliant_orders = 0
+    total_delivery = 0
+
+    for order in city_orders:
+
+        if order["within_10_min"] == 1:
+            compliant_orders += 1
+
+        total_delivery += order["delivery_minutes"]
+
+    compliance_pct = (
+        compliant_orders / total_orders
+    ) * 100
+
+    avg_delivery_minutes = (
+        total_delivery / total_orders
+    )
+
+    print("{:<20} {:>10} {:>18.2f} {:>22.2f}".format(
+        city,
+        total_orders,
+        compliance_pct,
+        avg_delivery_minutes
+    ))
+   
+    
