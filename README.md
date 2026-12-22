@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 ### Reusable Statistics Function
 
 **Function:** `segment_stats(rows)`
@@ -12,7 +12,7 @@
 - Mode: 9 minutes
 - Compliance flag disagreements: 0
 
-=======
+
 ### Reusable Statistics Function
 
 **Function:** `segment_stats(rows)`
@@ -26,5 +26,5 @@
 - Mode: 9 minutes
 - Compliance flag disagreements: 0
 
->>>>>>> e0b61eb4d97a586fa3497128c58e6cf12095dc50
+
 **Conclusion:** The computed compliance flags match the stored `within_10_min` flags for all orders.
