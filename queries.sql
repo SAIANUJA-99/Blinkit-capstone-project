@@ -101,3 +101,27 @@ WHERE compliance_pct < (
     FROM orders
 )
 ORDER BY compliance_pct ASC;
+
+
+
+-- C8: Weekly Trend
+
+SELECT
+    c.city,
+    o.order_week,
+    COUNT(*) AS orders,
+    ROUND(
+        100.0 * SUM(o.within_10_min) / COUNT(*),
+        2
+    ) AS compliance_pct
+FROM orders o
+JOIN dark_stores ds
+    ON o.store_id = ds.store_id
+JOIN clusters c
+    ON ds.cluster_id = c.cluster_id
+GROUP BY
+    c.city,
+    o.order_week
+ORDER BY
+    c.city,
+    o.order_week;
