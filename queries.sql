@@ -125,3 +125,29 @@ GROUP BY
 ORDER BY
     c.city,
     o.order_week;
+
+
+
+    -- C9 - Late Orders by Cluster and Day Part
+
+SELECT
+    c.cluster_name,
+    o.day_part,
+    COUNT(*) AS late_orders,
+    SUM(o.order_value_inr) AS late_order_value_inr
+FROM orders o
+JOIN dark_stores ds
+    ON o.store_id = ds.store_id
+JOIN clusters c
+    ON ds.cluster_id = c.cluster_id
+WHERE o.within_10_min = 0
+GROUP BY c.cluster_name, o.day_part
+ORDER BY late_orders DESC
+LIMIT 3;
+
+
+-- C9b - Total Late Orders
+
+SELECT COUNT(*) AS total_late_orders
+FROM orders
+WHERE within_10_min = 0;
