@@ -54,3 +54,25 @@
 
 
 
+### C10(c) - Query Efficiency Analysis
+
+Assuming the composite index is created on `(store_id, order_hour)`:
+
+1. **Query:** `SELECT * FROM orders WHERE store_id = 5;`
+
+   **Efficient:** Yes. The index can efficiently serve this query because `store_id` is the leftmost (first) column in the composite index. MySQL can use the index to find all orders belonging to store 5.
+
+2. **Query:** `SELECT * FROM orders WHERE store_id = 5 AND order_hour = 19;`
+
+   **Efficient:** Yes. Both columns are included in the composite index, so MySQL can use both `store_id` and `order_hour` to locate matching records efficiently.
+
+3. **Query:** `SELECT * FROM orders WHERE order_hour = 19;`
+
+   **Efficient:** No. The query filters only on `order_hour`, which is the second column in the composite index. Since the leftmost column (`store_id`) is not specified, MySQL generally cannot use the composite index for an efficient lookup on `order_hour` alone.
+
+**Conclusion:** A composite index on `(store_id, order_hour)` efficiently supports queries filtering by `store_id` alone or by both columns together. However, it is not efficient for queries filtering only by `order_hour` because of the leftmost-prefix rule.
+
+
+
+
+
