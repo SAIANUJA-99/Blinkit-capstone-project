@@ -83,3 +83,20 @@ Assuming the composite index is created on `(store_id, order_hour)`:
 
 **Interpretation:** Evening deliveries in the Andheri-Bandra West cluster show poor delivery compliance, indicating a need for better rider allocation and operational capacity during evening peak hours.
 
+
+
+### Hypothesis Test 2
+
+- **Hypothesis:** Fresh Produce category has the lowest 10-minute delivery compliance compared with other categories.
+- **Test:** C4 — Category-wise Compliance Analysis (`category_stats`).
+- **Numbers:**
+  - Fresh Produce: 1,158 orders, 73.14% compliance, 9.41 minutes average delivery.
+  - Staples and Grains: 779 orders, 75.99% compliance.
+  - Home and Cleaning: 552 orders, 76.99% compliance.
+  - Dairy and Eggs: 923 orders, 77.36% compliance.
+  - Snacks and Beverages: 1,012 orders, 78.26% compliance.
+  - Personal Care: 523 orders, 80.69% compliance.
+  - Difference between lowest and highest compliance: 7.55 percentage points.
+- **Verdict:** Confirmed (based on observed results).
+
+**Interpretation:** Fresh Produce has the lowest 10-minute delivery compliance at 73.14%, while Personal Care has the highest at 80.69%. The 7.55 percentage-point difference indicates that delivery compliance varies across product categories. Fresh Produce may require additional operational attention to improve delivery performance.
