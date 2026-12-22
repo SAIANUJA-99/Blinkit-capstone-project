@@ -74,5 +74,12 @@ Assuming the composite index is created on `(store_id, order_hour)`:
 
 
 
+### Hypothesis Test 1 — Evening Delivery Bottleneck
 
+- **Hypothesis:** Evening deliveries in the Andheri-Bandra West cluster have lower delivery compliance compared with other cluster and day-part segments.
+- **Test:** C5 — Three Bottleneck Patterns Analysis (`queries.sql`).
+- **Numbers:** 294 orders; compliance rate = 9.18%. This was the lowest compliance among the three reported bottleneck patterns.
+- **Verdict:** **Confirmed**.
+
+**Interpretation:** Evening deliveries in the Andheri-Bandra West cluster show poor delivery compliance, indicating a need for better rider allocation and operational capacity during evening peak hours.
 
