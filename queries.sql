@@ -146,8 +146,24 @@ ORDER BY late_orders DESC
 LIMIT 3;
 
 
--- C9b - Total Late Orders
+-- C10(a) - Total Late Orders
 
 SELECT COUNT(*) AS total_late_orders
 FROM orders
 WHERE within_10_min = 0;
+
+
+-- (b) Composite Index on store_id and order_hour
+
+CREATE INDEX idx_orders_store_hour
+ON orders (store_id, order_hour);
+
+-- Verify the composite index
+SHOW INDEX FROM orders;
+
+-- (b) Create composite index
+CREATE INDEX idx_orders_store_hour
+ON orders (store_id, order_hour);
+
+-- Verify index
+SHOW INDEX FROM orders;
