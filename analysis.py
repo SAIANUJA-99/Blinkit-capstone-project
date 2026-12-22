@@ -1028,3 +1028,57 @@ for row in cluster_results:
     ))
 
 
+# C4 - Category-wise Compliance Analysis
+
+category_groups = {}
+
+for order in orders:
+    category_id = order["category_id"]
+    category_name = next(
+        c["category_name"]
+        for c in categories
+        if c["category_id"] == category_id
+    )
+
+    if category_name not in category_groups:
+        category_groups[category_name] = []
+
+    category_groups[category_name].append(order)
+
+category_stats = []
+
+for category, category_orders in category_groups.items():
+    total_orders = len(category_orders)
+
+    compliance_pct = (
+        sum(o["within_10_min"] for o in category_orders)
+        / total_orders
+    ) * 100
+
+    avg_delivery = (
+        sum(o["delivery_minutes"] for o in category_orders)
+        / total_orders
+    )
+
+    category_stats.append((
+        category,
+        total_orders,
+        compliance_pct,
+        avg_delivery
+    ))
+
+category_stats.sort(key=lambda x: x[2])
+
+print("\n========== C4 - CATEGORY-WISE COMPLIANCE ==========")
+
+print("{:<20} {:>10} {:>18} {:>24}".format(
+    "category_name",
+    "orders",
+    "compliance_pct",
+    "avg_delivery_minutes"
+))
+
+for row in category_stats:
+    print("{:<20} {:>10} {:>17.2f}% {:>24.2f}".format(
+        row[0], row[1], row[2], row[3]
+    ))
