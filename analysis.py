@@ -377,9 +377,7 @@ for rank, item in enumerate(top_three, start=1):
 
     late_orders = 0
     for order in cell_orders:
-     print("AVAILABLE ORDER KEYS:")
-     print(list(order.keys()))
-    break  
+        break  
         
     if order["within_10_min"] == 0:
             late_orders += 1
@@ -929,43 +927,6 @@ print("{:<20} {:>10} {:>18} {:>22}".format(
     "compliance_pct",
     "avg_delivery_minutes"
 ))
-
-for city in sorted(city_groups):
-
-    city_orders = city_groups[city]
-
-    total_orders = len(city_orders)
-    compliant_orders = 0
-    total_delivery = 0
-
-    for order in city_orders:
-
-        if order["within_10_min"] == 1:
-            compliant_orders += 1
-
-        total_delivery += order["delivery_minutes"]
-
-    compliance_pct = (
-        compliant_orders / total_orders
-    ) * 100
-
-    avg_delivery_minutes = (
-        total_delivery / total_orders
-    )
-
-    print("{:<20} {:>10} {:>18.2f} {:>22.2f}".format(
-        city,
-        total_orders,
-        compliance_pct,
-        avg_delivery_minutes
-    ))
-   
-
-    
-    
-    
-    # C2 - Hour-wise Compliance Analysis
-
 hour_groups = {}
 
 for order in orders:
@@ -975,6 +936,7 @@ for order in orders:
         hour_groups[hour] = []
 
     hour_groups[hour].append(order)
+
 
 print("\n========== C2 - HOUR-WISE COMPLIANCE ANALYSIS ==========")
 
@@ -1007,4 +969,62 @@ for hour in sorted(hour_groups):
         total_orders,
         compliance_pct,
         avg_delivery
+        
     ))
+    
+    
+    
+    # C3 - Cluster-wise Compliance Analysis
+
+cluster_groups = {}
+
+for order in orders:
+    cluster = store_id_to_cluster[order["store_id"]]
+
+    if cluster not in cluster_groups:
+        cluster_groups[cluster] = {
+            "city": store_id_to_city[order["store_id"]],
+            "orders": 0,
+            "compliant": 0,
+            "delivery_total": 0
+        }
+
+    cluster_groups[cluster]["orders"] += 1
+    cluster_groups[cluster]["compliant"] += order["within_10_min"]
+    cluster_groups[cluster]["delivery_total"] += order["delivery_minutes"]
+
+print("\nC3 - Cluster-wise Compliance Analysis")
+
+print("{:<20} {:<15} {:>8} {:>15} {:>20}".format(
+    "Cluster", "City", "Orders", "Compliance %", "Avg Delivery"
+))
+
+cluster_results = []
+
+for cluster, data in cluster_groups.items():
+    orders_count = data["orders"]
+
+    compliance_pct = (
+        data["compliant"] / orders_count
+    ) * 100
+
+    avg_delivery = (
+        data["delivery_total"] / orders_count
+    )
+
+    cluster_results.append((
+        cluster,
+        data["city"],
+        orders_count,
+        compliance_pct,
+        avg_delivery
+    ))
+
+cluster_results.sort(key=lambda x: x[3])
+
+for row in cluster_results:
+    print("{:<20} {:<15} {:>8} {:>14.2f}% {:>18.2f}".format(
+        row[0], row[1], row[2], row[3], row[4]
+    ))
+
+
