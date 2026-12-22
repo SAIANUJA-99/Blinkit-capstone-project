@@ -308,20 +308,26 @@ for key in sorted(cells):
     compliant = 0
 
     for order in cell_orders:
-      print(order.keys())
-      break
-      if order["on_time"] == 1:
-            compliant += 1
+      compliant = sum(
+    1 for order in cell_orders
+    if order["within_10_min"] == 1
+)
 
-    compliance = (compliant / count) * 100
+compliant = 0
 
-    print("{:<20} {:<15} {:>10} {:>14}%".format(
+for order in cell_orders:
+    if order["within_10_min"] == 1:
+        compliant += 1
+
+compliance = (compliant / count) * 100
+
+print("{:<20} {:<15} {:>10} {:>14}%".format(
         key[0],
         key[1],
         count,
         compliance
     ))
-    qualifying = []
+qualifying = []
 
 for key in cells:
     cell_orders = cells[key]
@@ -375,7 +381,7 @@ for rank, item in enumerate(top_three, start=1):
      print(list(order.keys()))
     break  
         
-    if order["on_time"] == 0:
+    if order["within_10_min"] == 0:
             late_orders += 1
 
     print(
@@ -954,4 +960,51 @@ for city in sorted(city_groups):
         avg_delivery_minutes
     ))
    
+
     
+    
+    
+    # C2 - Hour-wise Compliance Analysis
+
+hour_groups = {}
+
+for order in orders:
+    hour = order["order_hour"]
+
+    if hour not in hour_groups:
+        hour_groups[hour] = []
+
+    hour_groups[hour].append(order)
+
+print("\n========== C2 - HOUR-WISE COMPLIANCE ANALYSIS ==========")
+
+print("{:<12} {:<12} {:<18} {:<22}".format(
+    "order_hour",
+    "orders",
+    "compliance_pct",
+    "avg_delivery_minutes"
+))
+
+for hour in sorted(hour_groups):
+    group = hour_groups[hour]
+
+    total_orders = len(group)
+
+    compliant_orders = sum(
+         1 for order in group
+    if order["within_10_min"] == 1
+)
+    
+
+    compliance_pct = (compliant_orders / total_orders) * 100
+
+    avg_delivery = sum(
+        order["delivery_minutes"] for order in group
+    ) / total_orders
+
+    print("{:<12} {:<12} {:<18.2f} {:<22.2f}".format(
+        hour,
+        total_orders,
+        compliance_pct,
+        avg_delivery
+    ))
