@@ -76,3 +76,28 @@ FROM ranked_clusters
 WHERE cluster_rank = 1
 ORDER BY city;
 
+-- C7 - Stores More Than 20 Percentage Points Below Network Compliance
+
+WITH store_compliance AS (
+    SELECT
+        ds.store_id,
+        ds.store_name,
+        COUNT(o.order_id) AS orders,
+        ROUND(AVG(o.within_10_min) * 100, 2) AS compliance_pct
+    FROM dark_stores ds
+    JOIN orders o
+        ON ds.store_id = o.store_id
+    GROUP BY ds.store_id, ds.store_name
+)
+
+SELECT
+    store_id,
+    store_name,
+    orders,
+    compliance_pct
+FROM store_compliance
+WHERE compliance_pct < (
+    SELECT AVG(within_10_min) * 100 - 20
+    FROM orders
+)
+ORDER BY compliance_pct ASC;
